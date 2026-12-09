@@ -104,7 +104,7 @@ body, .card, .metric-box, .client-row, .icon-btn, .start-btn,
     border-color 0.45s ease, fill 0.45s ease, stroke 0.45s ease;
 }
 
-a { color: var(--cyan-text); }
+a { color: var(--cyan-text); text-decoration: none; }
 button { font-family: var(--font); cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 

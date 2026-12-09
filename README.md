@@ -125,8 +125,8 @@ var openSpeedTestServerList = [
 ```
 
 Change `ServerName`, `Download`, and `Upload` to your server. The
-dashboard shows the server location as "Cikande" in the gauge card.
-If the server moves, update the text "Test server: Cikande" in
+dashboard shows the server location as "Local" in the gauge card.
+If the server moves, update the text "Test server: Local" in
 `index.html` as well. Do not change anything else in that config
 block unless you know what it does.
 

@@ -86,7 +86,6 @@ html {
 .Credits a:hover,
 .Credits a:focus-visible {
   color: #0033a0;
-  text-decoration: underline;
 }
 
 /* Theme transition: light/dark changes ease instead of snapping. */
