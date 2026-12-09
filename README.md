@@ -4,6 +4,13 @@ Enterprise network diagnostics dashboard, based on OpenSpeedTest 2.5.4.
 Self hosted, no CDN, no external requests for the frontend.
 Not affiliated with or endorsed by OpenSpeedTest.
 
+## Screenshots
+
+<p align="center">
+  <img src="assets/images/dark-mode.jpeg" alt="Dark mode" width="49%">
+  <img src="assets/images/light-mode.jpeg" alt="Light mode" width="49%">
+</p>
+
 ## What changed vs OpenSpeedTest
 
 - New dashboard layout: two column desktop view, gauge on the left,
