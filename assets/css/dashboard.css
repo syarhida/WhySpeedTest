@@ -1,0 +1,618 @@
+/* WhySpeedTest 0.1.0 dashboard.
+   Dark navy enterprise theme, dark is the default. Light theme lives
+   under html[data-theme="light"]. All colours are CSS variables.
+   Inter is self-hosted in ../fonts, icons are inline Lucide SVG.
+   No external requests. */
+
+/* Reason for the Inter choice: the brief asks for it, and its tabular
+   figures keep the live speed number from shifting as it updates. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/inter-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/inter-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/inter-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/inter-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --bg: #0b1220;
+  --card: #111c2e;
+  --surface: #162338;
+  --border: #26364d;
+  --cyan: #38bdf8;
+  --cyan-text: #38bdf8;
+  --blue: #2563eb;
+  --blue-hover: #0ea5e9;
+  --blue-text: #60a5fa;
+  --upload: #60a5fa;
+  --text: #f8fafc;
+  --text-2: #cbd5e1;
+  --muted: #94a3b8;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --gauge-bg: #1e293b;
+  --gauge-tick: #94a3b8;
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --radius-box: 12px;
+  --radius-pill: 999px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Light theme. Cyan #38bdf8 on white fails AA for text (4.10:1), so
+   light-mode cyan text uses #0369a1 (5.93:1) and blue text #1d4ed8. */
+html[data-theme="light"] {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --surface: #e2e8f0;
+  --border: #e2e8f0;
+  --cyan: #38bdf8;
+  --cyan-text: #0369a1;
+  --blue: #2563eb;
+  --blue-hover: #0284c7;
+  --blue-text: #1d4ed8;
+  --upload: #2563eb;
+  --text: #0f172a;
+  --text-2: #475569;
+  --muted: #64748b;
+  --success: #166534;
+  --warning: #854d0e;
+  --error: #b91c1c;
+  --gauge-bg: #e2e8f0;
+  --gauge-tick: #64748b;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Theme change eases instead of snapping. */
+body, .card, .metric-box, .client-row, .icon-btn, .start-btn,
+.status-pill, .phase-pill, .gauge-label, .gauge-value {
+  transition: background-color 0.45s ease, color 0.45s ease,
+    border-color 0.45s ease, fill 0.45s ease, stroke 0.45s ease;
+}
+
+a { color: var(--cyan-text); }
+button { font-family: var(--font); cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The original SVG UI stays in the DOM so the engine keeps its IDs
+   and listeners, but it is never shown. 1px clip (not display:none)
+   so the <object> still loads its document. */
+.engine-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.wrap {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 0;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon { flex: none; }
+.brand-icon .icon-needle, .brand-icon circle { stroke: var(--text); fill: var(--text); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+
+.brand h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.brand h1 .brand-accent { color: var(--cyan-text); }
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.header-actions { display: flex; align-items: center; gap: 12px; }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background-color: var(--card);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill svg { width: 16px; height: 16px; flex: none; }
+.status-pill.is-ok { color: var(--success); }
+.status-pill.is-busy { color: var(--cyan-text); }
+.status-pill.is-error { color: var(--error); }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--card);
+  color: var(--text-2);
+}
+
+.icon-btn:hover { color: var(--text); border-color: var(--muted); }
+.icon-btn svg { width: 20px; height: 20px; }
+
+/* Layout */
+
+.dashboard {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.metric-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 20px 24px;
+}
+
+.card-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Gauge card */
+
+.gauge-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 24px;
+}
+
+.gauge-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.phase-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.phase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.phase-pill svg { width: 14px; height: 14px; flex: none; }
+.phase-pill b { font-weight: 700; color: var(--text-2); }
+.phase-pill.is-active { color: var(--cyan-text); border-color: var(--cyan); }
+.phase-pill.is-active b { color: var(--cyan-text); }
+.phase-pill.is-done { color: var(--success); border-color: var(--success); }
+.phase-pill.is-done b { color: var(--success); }
+
+.gauge-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin: 36px auto 0;
+}
+
+.gauge-svg { display: block; width: 100%; height: auto; }
+
+.gauge-arc-bg { stroke: var(--gauge-bg); }
+.gauge-arc { stroke: url(#gaugeGrad); }
+.gauge-tick { fill: var(--gauge-tick); font-size: 15px; font-weight: 500; }
+.gauge-marker { fill: #ffffff; stroke: var(--bg); stroke-width: 2; }
+
+.gauge-centre {
+  position: absolute;
+  left: 50%;
+  top: 71%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: 70%;
+}
+
+.gauge-value {
+  font-size: clamp(56px, 7vw, 96px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.gauge-value.is-error { font-size: clamp(28px, 3.4vw, 40px); }
+
+.gauge-value.is-completed { font-size: clamp(24px, 3vw, 34px); }
+
+.gauge-unit {
+  margin-top: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.gauge-error {
+  margin: 12px auto 0;
+  max-width: 420px;
+  text-align: center;
+  color: var(--error);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.gauge-foot { padding-top: 20px; text-align: center; }
+
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 32px;
+  border: none;
+  border-radius: var(--radius-btn);
+  background-color: var(--cyan);
+  color: #0b1220;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.start-btn:hover { background-color: var(--blue-hover); color: #ffffff; }
+.start-btn:disabled { opacity: 0.55; }
+.start-btn svg { width: 18px; height: 18px; }
+
+.server-line {
+  margin: 14px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.server-line svg { width: 15px; height: 15px; flex: none; }
+
+/* Metric cards */
+
+.metric-card { padding: 20px; }
+
+.metric-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+}
+
+.metric-head svg { width: 18px; height: 18px; color: var(--cyan-text); }
+.metric-head .metric-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metric-head .live-tag {
+  margin-left: auto;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--warning);
+}
+
+.metric-card.is-live .live-tag { display: inline-flex; }
+
+.metric-value {
+  margin-top: 8px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.metric-value .unit {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.metric-value.is-empty { color: var(--muted); }
+
+.chart-wrap { position: relative; margin-top: 12px; }
+.chart { display: block; width: 100%; height: 64px; }
+.chart .chart-area { stroke-width: 0; }
+.chart .chart-line { fill: none; stroke-width: 2; }
+
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Latency card */
+
+.latency-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.metric-box {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  padding: 14px 16px;
+}
+
+.metric-box .box-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.metric-box .box-value {
+  margin-top: 4px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.metric-box .box-value .unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+.metric-box .box-value.is-empty { color: var(--muted); }
+
+.quality-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.quality-line svg { width: 16px; height: 16px; flex: none; }
+.quality-line.is-ok { color: var(--success); }
+.quality-line.is-fair { color: var(--warning); }
+.quality-line.is-unstable { color: var(--error); }
+
+.loss-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Client info */
+
+.client-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.privacy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.privacy-pill svg { width: 13px; height: 13px; flex: none; }
+
+.client-rows { margin-top: 8px; }
+
+.client-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.client-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.client-row .row-label { color: var(--text-2); font-size: 14px; }
+
+.client-row .row-value {
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+  word-break: break-all;
+}
+
+.client-row .row-value.is-muted { color: var(--muted); font-weight: 500; }
+
+.ip-cell { display: flex; align-items: center; gap: 8px; }
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--text-2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.copy-btn.is-visible { opacity: 1; pointer-events: auto; }
+.copy-btn:hover { color: var(--text); }
+.copy-btn svg { width: 15px; height: 15px; }
+
+.copy-done {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+/* Footer */
+
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 24px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.app-footer p { margin: 0; }
+.app-footer .credit { margin-top: 2px; }
+.app-footer .copyright { margin: 0; text-align: right; }
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+  .dashboard { grid-template-columns: 1fr; }
+  .gauge-wrap { max-width: 520px; }
+}
+
+@media (max-width: 767px) {
+  .wrap { padding: 0 16px 16px; }
+  .dashboard, .right-col, .metric-row { gap: 16px; }
+  .metric-row { grid-template-columns: 1fr; }
+  .latency-grid { grid-template-columns: 1fr; gap: 12px; }
+  .card { padding: 16px; }
+  .gauge-value { font-size: clamp(52px, 15vw, 72px); }
+  .status-pill .status-text { display: none; }
+  .status-pill { padding: 6px 10px; }
+  .brand h1 { font-size: 16px; }
+  .app-footer { flex-direction: column; gap: 4px; }
+  .app-footer .copyright { text-align: left; }
+  .phase-pills { justify-content: flex-end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, .card, .metric-box, .client-row, .icon-btn, .start-btn,
+  .status-pill, .phase-pill, .gauge-label, .gauge-value,
+  .gauge-arc { transition: none; }
+}

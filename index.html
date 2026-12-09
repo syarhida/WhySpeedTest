@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <title>WhySpeedTest</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/favicon.png">
+  <meta name="description"
+    content="Test your network speed now. HTML5 Network Performance Estimation Tool. Self-Hosted SpeedTest by WhySpeedTest, based on OpenSpeedTest™"/>
+  <script>(function(){try{var m=document.cookie.match("(^|;)\\s*mode\\s*=\\s*([^;]+)");var t=m?m.pop():"";if(t!=="light"&&t!=="dark"){t=localStorage.getItem("why-theme")||"dark";}if(t!=="light"&&t!=="dark"){t="dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link href="assets/css/app.css?v=12" rel="stylesheet" type="text/css" />
+  <link href="assets/css/dashboard.css?v=15" rel="stylesheet" type="text/css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta property="og:image" content="assets/images/img.png" />
+  <link rel='canonical' href='https://openspeedtest.com'/>
+  <meta name="theme-color" content="#0b1220">
+</head>
+<body>
+  <script type="text/javascript">
+/*
+     Official Website : https://OpenSpeedTest.COM | Email: support@openspeedtest.com
+     Developed by : Vishnu | https://Vishnu.Pro | Email : me@vishnu.pro 
+            
+     HTML5 Network Performance Estimation Tool -> [JS,XHR,SVG,HTML,CSS]
+     Started in 2011 and Moved to OpenSpeedTest.COM, Dedicated Project/Domain Name in 2013.
+     SpeedTest Script -> 2013 -> Beta | 2015 -> V1 | 2019 ->V2 | 2020 V2.1 | 2021 V2.12 | 2022 V2.5 & 2.5.3
+     Self-Hosted OpenSpeedTest-Server (iFrame/Nginx) -> 2014. (Managed SelfHosted SpeedTesT Widget)
+     OpenSpeedTest-Server (On-premises) (Fully SelfHosted Apps)
+     [OpenSpeedTest-Server Docker Image] -> V1 2019 | V2 2020 | V2.1 2021 | V2.2 & 2.2.2 2022
+     [Node.js/Electron JS  OpenSpeedTest-Server Desktop Apps] -> 2020 V1 | 2021 V2 & V2.1 | 2.1.1 to 2.1.8 2022
+     [Ionic Android and iOS OpenSpeedTest-Server Mobile Apps] V1.2 to 1.5 2022 
+
+     Download Now -> https://go.openspeedtest.com/Server
+
+     Like this Project? Please Donate NOW & Keep us Alive -> https://go.openspeedtest.com/Donate
+
+     Speed Test by OpenSpeedTest™️ is Free and Open-Source Software (FOSS) with MIT License.
+     Read full license terms @ http://go.openspeedtest.com/License
+
+     If you have any Questions, ideas or Comments Please Send it via -> https://go.openspeedtest.com/SendMessage
+*/
+
+     // Add or Remove Server --> Automatically choose the one with the least latency
+    var openSpeedTestServerList = [
+        {"ServerName":"Cikande, Banten, Indonesia", "Download":"downloading", "Upload":"upload", "ServerIcon":"DefaultIcon"}
+      ];
+          
+    // Send pings 'pingSamples' times to each Server URL.
+        var pingSamples = 10;
+
+    // 50% samples(Least)/length 1=100% 0.1 = 10%
+        var jitterFinalSample = 0.5; 
+
+    // Set a pingSample dynamically by passing "Ping" or "p" as a URL Parameter.
+        var setPingSamples = true;
+
+    // If Server has not responded within 5 Seconds for any requests we send ('pingSamples' times)
+    // We will show Network Error. You can change the limit here.
+    // In milliseconds, if you need to set 6 seconds. Change the value to 6000.
+        var pingTimeOut = 5000; 
+
+    // Set a PingTimeout dynamically by passing "Out" or "O" as a URL Parameter    
+        var setPingTimeout = true;
+
+    // GET or HEAD  // Other Methods may work. but why?
+        var pingMethod = "GET";
+
+    //Choose Download or Upload from the Server list. If you Prefer Download, change pingMethod to HEAD.
+        var pingFile = "Upload";
+
+    // The amount of garbage data sent to the server in Mb, 30 = 30Mb
+        var ulDataSize = 30;
+
+    // Don't touch it
+        var ulDelay = 300;
+        var dlDelay = 300;
+
+    // Overhead Compensation factor, This is a browser-dependent test, Many Unknowns. Currently, 4%. That is within the margin of error.
+        var upAdjust = 1.04;
+        var dlAdjust = 1.04;
+
+   // You can pass "Clean" or "C" as a URL Parameter and reset the Overhead Compensation factor to Zero or set any value between 0 and 4. 1 = 1% to 4 = 4% 
+   // "clean" will not accept values above 4, so Compensation is limited to a maximum of 4%.
+        var enableClean = true;
+
+    // Minimum 12 Seconds is Expected. 
+        var dlDuration = 12;
+        var ulDuration = 12;
+
+    // 6 is the common limit found on most browsers.
+    // Choose  Number for parallel HTTP connections to Server | Default is 6 
+        var dlThreads = 6;
+        var ulThreads = 6;
+
+    // Allow user to Change default limit of 6 parallel HTTP connections to Server  | Accept values above 1 and max 32
+    // pass "XHR" or "X" as a URL Parameter
+        var setHTTPReq = true;
+
+    // Save Data to a Database
+        var saveData = false;
+        var saveDataURL = "//yourDatabase.Server.com:4500/save?data=";
+        var get_IP = "/get-ip";
+
+    // Allow user to change the default 12 seconds test duration
+    // Pass "Stress" or "S" as a URL Parameter.
+        var stressTest = true;
+
+    // Allow user to select and run one test at a time, download, upload, or ping
+    // Pass "Test" or "T" as a URL Parameter.
+        var selectTest = true;
+
+    // Allow user to select a different server to run a test  
+    // Pass "Host" or "H" ad a  URL Parameter.
+    // Accept only valid HTTP URLs like "http://192.168.1.10:3000" or "https://yourHost.com"
+        var selectServer = true;
+
+    // Start a test Automatically without pressing the start button
+    // You can Delay the test for 'n' seconds by passing any number as a value for Run Keyword. e.g.: "Run=10" or "R=10" to delay the test by 10 Seconds.
+    // Pass "Run" or "R" as a URL Parameter to start a test instantly.
+        var enableRun = true;
+
+    // "Run" will not work if you are already using 'selectTest' "Test" or "T" Keyword.
+
+ 
+function ostOnload() {
+      console.log("OpenSpeedTest.com V2.5.4 Loaded!")
+      console.log("Now Press the Start Button or HIT Enter.")
+      console.log("The secret to living happy is giving happiness. Have a wonderful day.")
+      
+    }
+  
+  var openChannel = "dev";
+
+  </script>
+
+<!--
+Speed Test by OpenSpeedTest™️ is Free and Open-Source Software with MIT License.
+
+You can play with the CSS, HTML & SVG files to change the colors or add your support desk info to this page.
+Also, you can add your company logo anywhere on this page. It's FOSS. You can do whatever you see fit.
+
+If you like to make any other modification to this application or need a custom deployment for your organization, 
+please get in touch with support@openspeedtest.com.
+-->
+
+  <div id="loading_app" class="spinner">
+    <div class="bounce1"></div>
+    <div class="bounce2"></div>
+    <div class="bounce3"></div>
+  </div>
+
+  <!-- Original engine UI. Kept in the DOM but hidden: the engine drives
+       it by element ID, and the dashboard bridge reads those IDs. -->
+  <div class="engine-hidden" aria-hidden="true">
+    <object id="OpenSpeedTest-UI" data="assets/images/app.svg?v=2" type="image/svg+xml"></object>
+  </div>
+
+  <!-- Inline Lucide icons (local, no CDN). Stroke width 2. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+      <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+      <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+      <symbol id="i-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+      <symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-circle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="wrap">
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-icon" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M5 26a13 13 0 1 1 26 0" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"></path><path class="icon-needle" d="M18 26l7-9" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round"></path><circle cx="18" cy="26" r="2.5" fill="#F8FAFC"></circle></svg>
+        <div class="brand-text">
+          <h1>Why<span class="brand-accent">SpeedTest</span></h1>
+          <span class="brand-sub">Network Diagnostics</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill is-ok" id="statusPill" role="status">
+          <svg id="statusIconOk" aria-hidden="true"><use href="#i-check"/></svg>
+          <svg id="statusIconBusy" aria-hidden="true" style="display:none"><use href="#i-activity"/></svg>
+          <svg id="statusIconErr" aria-hidden="true" style="display:none"><use href="#i-circle-alert"/></svg>
+          <span class="status-text" id="statusPillText">System Ready</span>
+        </span>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+          <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon-moon" aria-hidden="true" style="display:none"><use href="#i-moon"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <noscript><p class="gauge-error">JavaScript is required to run the speed test.</p></noscript>
+
+    <main class="dashboard">
+      <section class="card gauge-card" aria-label="Speed test">
+        <div class="gauge-head">
+          <h2 class="card-label">Speed Test</h2>
+          <div class="phase-pills">
+            <span class="phase-pill" id="dlPill">
+              <svg class="pill-icon-active" aria-hidden="true" style="display:none"><use href="#i-download"/></svg>
+              <svg class="pill-icon-done" aria-hidden="true" style="display:none"><use href="#i-check"/></svg>
+              <b>Download</b>&nbsp;<span class="pill-state">idle</span>
+            </span>
+            <span class="phase-pill" id="ulPill">
+              <svg class="pill-icon-active" aria-hidden="true" style="display:none"><use href="#i-upload"/></svg>
+              <svg class="pill-icon-done" aria-hidden="true" style="display:none"><use href="#i-check"/></svg>
+              <b>Upload</b>&nbsp;<span class="pill-state">idle</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 400 260" role="img" aria-label="Speed gauge, 0 to 1000 megabits per second">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" style="stop-color:#38bdf8"/>
+                <stop offset="100%" style="stop-color:#2563eb"/>
+              </linearGradient>
+            </defs>
+            <path id="gaugePath" class="gauge-arc-bg" d="M 59 241.3 A 150 150 0 1 1 341 241.3" fill="none" stroke-width="22" stroke-linecap="round" pathLength="681"/>
+            <path id="gaugeArc" class="gauge-arc" d="M 59 241.3 A 150 150 0 1 1 341 241.3" fill="none" stroke-width="22" stroke-linecap="round" pathLength="681" stroke-dasharray="681" stroke-dashoffset="681"/>
+            <circle id="gaugeMarker" class="gauge-marker" r="11" cx="59" cy="241.3" style="display:none"/>
+            <text class="gauge-tick" x="34.3" y="249.3" text-anchor="middle">0</text>
+            <text class="gauge-tick" x="90.2" y="52.5" text-anchor="middle">1</text>
+            <text class="gauge-tick" x="203.5" y="14" text-anchor="middle">10</text>
+            <text class="gauge-tick" x="310.6" y="53.1" text-anchor="middle">100</text>
+            <text class="gauge-tick" x="368.2" y="138.1" text-anchor="middle">500</text>
+            <text class="gauge-tick" x="365.4" y="250.2" text-anchor="middle">1000+</text>
+          </svg>
+          <div class="gauge-centre">
+            <div class="gauge-value" id="gaugeValue" aria-live="polite">---</div>
+            <div class="gauge-unit" id="gaugeUnit">Mbps</div>
+          </div>
+        </div>
+        <p class="gauge-error" id="gaugeError" role="alert"></p>
+
+        <div class="gauge-foot">
+          <button class="start-btn" id="startBtn" type="button">
+            <svg id="startBtnIcon" aria-hidden="true"><use href="#i-play"/></svg>
+            <span id="startBtnLabel">Start Test</span>
+          </button>
+          <p class="server-line"><svg aria-hidden="true"><use href="#i-server"/></svg><span>Test server: Cikande, Banten, Indonesia</span></p>
+        </div>
+      </section>
+
+      <div class="right-col">
+        <div class="metric-row">
+          <section class="card metric-card" id="dlCard" aria-label="Download">
+            <div class="metric-head">
+              <svg aria-hidden="true"><use href="#i-download"/></svg>
+              <span class="metric-label">Download</span>
+              <span class="live-tag">Live</span>
+            </div>
+            <div class="metric-value"><span id="dlValue" class="is-empty">---</span><span class="unit">Mbps</span></div>
+            <div class="chart-wrap">
+              <svg class="chart" viewBox="0 0 130 50" preserveAspectRatio="none" role="img" aria-label="Download throughput history graph">
+                <defs>
+                  <linearGradient id="dlGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" style="stop-color:#38bdf8" stop-opacity="0.35"/>
+                    <stop offset="100%" style="stop-color:#38bdf8" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <polygon id="dlChartArea" class="chart-area" points="" fill="url(#dlGrad)"/>
+                <polyline id="dlChartLine" class="chart-line" points="" style="stroke:#38bdf8"/>
+              </svg>
+              <p class="chart-empty" id="dlChartEmpty">No data yet</p>
+            </div>
+          </section>
+
+          <section class="card metric-card" id="ulCard" aria-label="Upload">
+            <div class="metric-head">
+              <svg aria-hidden="true"><use href="#i-upload"/></svg>
+              <span class="metric-label">Upload</span>
+              <span class="live-tag">Live</span>
+            </div>
+            <div class="metric-value"><span id="ulValue" class="is-empty">---</span><span class="unit">Mbps</span></div>
+            <div class="chart-wrap">
+              <svg class="chart" viewBox="0 0 130 50" preserveAspectRatio="none" role="img" aria-label="Upload throughput history graph">
+                <defs>
+                  <linearGradient id="ulGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" style="stop-color:#60a5fa" stop-opacity="0.35"/>
+                    <stop offset="100%" style="stop-color:#60a5fa" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <polygon id="ulChartArea" class="chart-area" points="" fill="url(#ulGrad)"/>
+                <polyline id="ulChartLine" class="chart-line" points="" style="stroke:#60a5fa"/>
+              </svg>
+              <p class="chart-empty" id="ulChartEmpty">No data yet</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="card" aria-label="Network latency">
+          <div class="metric-head">
+            <svg aria-hidden="true"><use href="#i-network"/></svg>
+            <span class="metric-label">Network Latency</span>
+          </div>
+          <div class="latency-grid">
+            <div class="metric-box">
+              <div class="box-label">Ping</div>
+              <div class="box-value"><span id="pingValue" class="is-empty">---</span><span class="unit">ms</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="box-label">Jitter</div>
+              <div class="box-value"><span id="jitterValue" class="is-empty">---</span><span class="unit">ms</span></div>
+            </div>
+            <div class="metric-box">
+              <div class="box-label">Packet Loss (est.)</div>
+              <div class="box-value"><span id="lossValue" class="is-empty">---</span><span class="unit">%</span></div>
+            </div>
+          </div>
+          <p class="quality-line" id="qualityLine">
+            <svg id="qualityIconOk" aria-hidden="true" style="display:none"><use href="#i-check"/></svg>
+            <svg id="qualityIconFair" aria-hidden="true" style="display:none"><use href="#i-circle-alert"/></svg>
+            <svg id="qualityIconUnstable" aria-hidden="true" style="display:none"><use href="#i-circle-alert"/></svg>
+            <span id="qualityText">Run a test to check connection quality</span>
+          </p>
+          <p class="loss-note">Estimated from failed HTTP ping requests, not ICMP packet loss</p>
+        </section>
+
+        <section class="card" aria-label="Client information">
+          <div class="client-head">
+            <h2 class="card-label">Client Information</h2>
+            <span class="privacy-pill"><svg aria-hidden="true"><use href="#i-shield-check"/></svg>Not sent to server</span>
+          </div>
+          <div class="client-rows">
+            <div class="client-row">
+              <span class="row-label">Client IP Address</span>
+              <span class="ip-cell">
+                <span class="row-value is-muted" id="clientIp">Unavailable</span>
+                <button class="copy-btn" id="copyIpBtn" type="button" aria-label="Copy IP address" title="Copy IP address">
+                  <svg aria-hidden="true"><use href="#i-copy"/></svg>
+                </button>
+                <span class="copy-done" id="copyDone" style="display:none">Copied</span>
+              </span>
+            </div>
+            <div class="client-row">
+              <span class="row-label">Operating System</span>
+              <span class="row-value" id="clientOs">Unavailable</span>
+            </div>
+            <div class="client-row">
+              <span class="row-label">Browser</span>
+              <span class="row-value" id="clientBrowser">Unavailable</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <div>
+        <p>WhySpeedTest, Open-source HTML5 speed test engine by OpenSpeedTest</p>
+        <p class="credit">Redesign by Syarif Hidayat</p>
+      </div>
+      <p class="copyright">© Copyright 2013-2023 OpenSpeedTest™ All Rights Reserved.</p>
+    </footer>
+  </div>
+
+  <!-- 0.1.0 loads the unminified engine so the packet loss counting change
+       stays reviewable. The minified file is kept in the tree, unused. -->
+  <script src="assets/js/app-2.5.4.js"></script>
+  <script src="assets/js/dashboard.js?v=8"></script>
+
+</body>
+</html>

@@ -1,0 +1,453 @@
+/* OpenSpeedTest 2.5.4, redesigned: clean minimal soft light, Material
+   style with rounded corners.
+   Direction: speed-test tool, one focal point (the live speed number).
+   Dials: ENERGY 1 / RHYTHM 1 / MOTION 1.
+   Palette: bg #f7f8fa, surface #ffffff, ink #16181d, muted #5b6470,
+   border #e6e8ec, primary #0033a0, secondary #e6002d.
+   Colour reasons: blue #0033a0 marks download, gauge progress and
+   Start; red #e6002d marks upload only, so the two directions are
+   told apart at a glance. Both stay off the neutrals, which carry
+   the rest of the page. No gradient wash, no glow, no glass, no
+   decoration without a job. Roboto reason: already bundled and
+   self-hosted, no external fetch, numbers stay legible.
+   Geometry, IDs and viewBoxes are unchanged: the JS gauge math
+   depends on stroke-dasharray 681 and the original positions.
+   Theme change is a .45s ease transition on colour, fill and stroke,
+   so light/dark never flips hard. */
+
+/* roboto-regular - latin */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/roboto-v30-latin-regular.eot"); /* IE9 Compat Modes */
+  src: local(""),
+    url("../fonts/roboto-v30-latin-regular.eot?#iefix")
+      format("embedded-opentype"),
+    /* IE6-IE8 */ url("../fonts/roboto-v30-latin-regular.woff2")
+      format("woff2"),
+    /* Super Modern Browsers */
+      url("../fonts/roboto-v30-latin-regular.woff") format("woff"),
+    /* Modern Browsers */ url("../fonts/roboto-v30-latin-regular.ttf")
+      format("truetype"),
+    /* Safari, Android, iOS */
+      url("../fonts/roboto-v30-latin-regular.svg#Roboto") format("svg"); /* Legacy iOS */
+}
+/* roboto-500 - latin */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/roboto-v30-latin-500.eot"); /* IE9 Compat Modes */
+  src: local(""),
+    url("../fonts/roboto-v30-latin-500.eot?#iefix")
+      format("embedded-opentype"),
+    /* IE6-IE8 */ url("../fonts/roboto-v30-latin-500.woff2")
+      format("woff2"),
+    /* Super Modern Browsers */ url("../fonts/roboto-v30-latin-500.woff")
+      format("woff"),
+    /* Modern Browsers */ url("../fonts/roboto-v30-latin-500.ttf")
+      format("truetype"),
+    /* Safari, Android, iOS */
+      url("../fonts/roboto-v30-latin-500.svg#Roboto") format("svg"); /* Legacy iOS */
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  display: block;
+  background-color: #f7f8fa;
+  color: #16181d;
+  font-family: Roboto, Arial, sans-serif;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+html {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.Credits {
+  color: #5b6470;
+  text-align: center;
+  font-size: 14px;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  padding: 12px 16px 20px;
+}
+.Credits a {
+  text-decoration: none;
+  color: #3d454f;
+}
+.Credits a:hover,
+.Credits a:focus-visible {
+  color: #0033a0;
+  text-decoration: underline;
+}
+
+/* Theme transition: light/dark changes ease instead of snapping. */
+body,
+.Credits,
+.Credits a,
+.Cards,
+.main-Gaugebg,
+.deskStart,
+.progressbg,
+.uiBg,
+.logoBg,
+.oDo-Meter,
+.oDoTop-Speed,
+.oDoLive-Speed,
+.oDoLive-Status,
+.rtext,
+.rtextnum,
+.rtextmbms,
+.jitter-Mob,
+#ipDesk,
+#ipMob,
+.darkmode {
+  transition: background-color 0.45s ease, color 0.45s ease,
+    fill 0.45s ease, stroke 0.45s ease, opacity 0.45s ease;
+}
+
+.logoBg {
+  fill: transparent;
+}
+
+.ConnectError {
+  display: none;
+}
+
+.openSpeedtestApp {
+  height: 100vh;
+  width: 100vw;
+  display: none;
+  overflow: hidden;
+}
+.main-Gaugebg {
+  fill: none;
+  stroke: #e8eaed;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 22px;
+  stroke-dasharray: 681;
+}
+.main-GaugeBlue {
+  fill: none;
+  stroke: url(#gradient);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 22px;
+  stroke-dasharray: 681;
+  stroke-opacity: 0;
+}
+.main-GaugeWhite {
+  fill: none;
+  stroke: #ffffff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 15px;
+  stroke-dasharray: 0, 681;
+  stroke-dashoffset: 1;
+  stroke-opacity: 0;
+}
+.oDo-Meter {
+  font-size: 16.633283615112305px;
+  fill: #8a929c;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+}
+.oDoLive-Speed {
+  font-size: 28px;
+  fill: #16181d;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  text-anchor: middle;
+}
+.oDoLive-Status {
+  font-size: 10px;
+  fill: #8a929c;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  text-anchor: middle;
+}
+.uiBg {
+  fill: #c9ced4;
+}
+.progressbg {
+  stroke: #e8eaed;
+  stroke-width: 8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 0;
+}
+.Cards {
+  fill: #ffffff;
+  stroke: #e6e8ec;
+  stroke-width: 1px;
+}
+.Symbol {
+  fill: url(#gradient);
+}
+.rtext {
+  font-size: 12px;
+  fill: #5b6470;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+}
+.rtextnum {
+  font-size: 23px;
+  fill: #16181d;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  text-anchor: middle;
+}
+.rtextmbms {
+  font-size: 12px;
+  fill: #5b6470;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  text-anchor: middle;
+}
+.jitter-Mob {
+  font-size: 9px;
+  fill: #5b6470;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  text-anchor: middle;
+}
+.startButton {
+  fill: url(#RadialGradient1);
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  pointer-events: visible;
+}
+.buttonTxt {
+  font-size: 40px;
+  fill: #ffffff;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  text-anchor: middle;
+}
+.intro-Progress {
+  stroke: #0033a0;
+  stroke-width: 8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 0;
+}
+.progressElmstart {
+  stroke: #0033a0;
+  stroke-width: 8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 0;
+  display: block;
+}
+.Startsettings {
+  fill: url(#RadialGradient1);
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  pointer-events: visible;
+  opacity: 0.1;
+  transition: opacity 1s ease-in-out;
+}
+.Startsettings:hover,
+.Startsettings:focus-visible {
+  opacity: 1;
+}
+.deskStart {
+  fill: none;
+  stroke: #e8eaed;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 22px;
+  stroke-dasharray: 681;
+}
+#UI-Desk {
+  display: none;
+}
+#UI-Mob {
+  display: none;
+}
+.oDoTop-Speed {
+  font-size: 16.96px;
+  fill: #8a929c;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  text-anchor: end;
+}
+#upSymbolDesk {
+  fill: #e6002d;
+  display: none;
+}
+#downSymbolDesk {
+  fill: #0033a0;
+  display: none;
+}
+#upSymbolMob {
+  fill: #e6002d;
+  display: none;
+}
+#downSymbolMob {
+  fill: #0033a0;
+  display: none;
+}
+
+#ipMob {
+  font-size: 15px;
+  fill: #16181d;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  text-anchor: middle;
+  display: none;
+}
+#ipDesk {
+  font-size: 15px;
+  fill: #16181d;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 500;
+  text-anchor: middle;
+  display: none;
+}
+
+.spinner {
+  position: absolute;
+  z-index: 999;
+  top: 50vh;
+  left: 50vw;
+  text-align: center;
+}
+
+.spinner > div {
+  width: 20px;
+  height: 20px;
+  background-color: var(--cyan, #38bdf8);
+  border-radius: 100%;
+  display: inline-block;
+  -webkit-animation: sk-bouncedelay 1.4s infinite ease-in-out both;
+  animation: sk-bouncedelay 1.4s infinite ease-in-out both;
+}
+
+.spinner .bounce1 {
+  -webkit-animation-delay: -0.32s;
+  animation-delay: -0.32s;
+}
+
+.spinner .bounce2 {
+  -webkit-animation-delay: -0.16s;
+  animation-delay: -0.16s;
+}
+
+@-webkit-keyframes sk-bouncedelay {
+  0%,
+  80%,
+  100% {
+    -webkit-transform: scale(0);
+  }
+  40% {
+    -webkit-transform: scale(1);
+  }
+}
+
+@keyframes sk-bouncedelay {
+  0%,
+  80%,
+  100% {
+    -webkit-transform: scale(0);
+    transform: scale(0);
+  }
+  40% {
+    -webkit-transform: scale(1);
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner > div {
+    -webkit-animation: none;
+    animation: none;
+  }
+  .Startsettings,
+  body,
+  .Credits,
+  .Credits a,
+  .Cards,
+  .main-Gaugebg,
+  .deskStart,
+  .progressbg,
+  .uiBg,
+  .logoBg,
+  .oDo-Meter,
+  .oDoTop-Speed,
+  .oDoLive-Speed,
+  .oDoLive-Status,
+  .rtext,
+  .rtextnum,
+  .rtextmbms,
+  .jitter-Mob,
+  #ipDesk,
+  #ipMob,
+  .darkmode {
+    transition: none;
+  }
+}
+
+.darkmode {
+  margin-bottom: -15px;
+  fill: #8a929c;
+  padding-top: 16px;
+  display: none;
+  cursor: pointer;
+  margin-right: 30px;
+}
+#daymode {
+  margin-right: 40px;
+}
+.darkmode:hover,
+.darkmode:focus-visible {
+  fill: #16181d;
+}
+
+.Mobile,
+.Desktop {
+  visibility: hidden;
+  width: 100vw;
+  height: 100vh;
+}
+
+@media only screen and (orientation: landscape) {
+  .Mobile {
+    visibility: hidden;
+  }
+  .Desktop {
+    visibility: visible;
+  }
+}
+
+@media only screen and (orientation: portrait) {
+  .spinner {
+    top: 42vh;
+    left: 42vw;
+  }
+  .Mobile {
+    visibility: visible;
+  }
+  .Desktop {
+    visibility: hidden;
+  }
+}
+@media only screen and (max-width: 300px) {
+  .Credits {
+    display: none;
+  }
+}
